@@ -1,5 +1,3 @@
-import 'package:countries_world_map/countries_world_map.dart';
-import 'package:countries_world_map/data/maps/world_map.dart';
 import 'package:flutter/material.dart';
 
 import '../coffee_countries.dart';
@@ -8,6 +6,7 @@ import '../map_shading.dart';
 import '../models/coffee_record.dart';
 import '../summary.dart';
 import '../theme.dart';
+import '../widgets/coffee_map.dart';
 
 enum _Period { all, year, month, custom }
 
@@ -25,6 +24,7 @@ class _MapScreenState extends State<MapScreen> {
   _Period _period = _Period.all;
   DateTimeRange? _range;
   String? _selected;
+  bool _useFlags = true;
 
   Future<void> _pickRange() async {
     final now = DateTime.now();
@@ -70,7 +70,7 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   /// 国を選ぶ。同じ国をもう一度、または産地以外を選ぶと解除する。
-  void _select(String code) {
+  void _select(String? code) {
     setState(() {
       _selected = code == _selected || !coffeeCountries.containsKey(code)
           ? null
@@ -81,7 +81,16 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('コーヒーマップ')),
+      appBar: AppBar(
+        title: const Text('コーヒーマップ'),
+        actions: [
+          TextButton(
+            onPressed: () => setState(() => _useFlags = !_useFlags),
+            child: Text(_useFlags ? '茶色で表示' : '国旗で表示'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: widget.store,
         builder: (context, _) {
@@ -98,7 +107,7 @@ class _MapScreenState extends State<MapScreen> {
               child: Column(
                 children: [
                   _periodChips(),
-                  _map(shades),
+                  _map(cups),
                   _caption(context, cups, records.length),
                   Expanded(
                     child: ListView(
@@ -107,6 +116,7 @@ class _MapScreenState extends State<MapScreen> {
                         for (final e in ranking)
                           _CountryRow(
                             name: countryName(e.key),
+                            flag: _useFlags ? flagAsset(e.key) : null,
                             cups: e.value,
                             share: e.value / ranking.first.value,
                             color: shades[e.key]!,
@@ -163,7 +173,8 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  Widget _map(Map<String, Color> shades) {
+  Widget _map(Map<String, double> cups) {
+    final most = cups.values.fold(0.0, (a, b) => a > b ? a : b);
     return LayoutBuilder(
       builder: (context, constraints) {
         // 地図の縦横比は 2000:857。画面の高さの4割までにおさめる。
@@ -178,12 +189,13 @@ class _MapScreenState extends State<MapScreen> {
                 child: SizedBox(
                   width: height * 2000 / 857,
                   height: height,
-                  child: SimpleMap(
-                    instructions: SMapWorld.instructions,
-                    defaultColor: noCupsColor,
-                    // 選んだ国は緑で目立たせる。
-                    colors: {...shades, ?_selected: AppColors.forest},
-                    callback: (id, name, tapDetails) => _select(id),
+                  child: CoffeeMap(
+                    shares: {
+                      for (final e in cups.entries) e.key: e.value / most,
+                    },
+                    useFlags: _useFlags,
+                    selected: _selected,
+                    onTap: _select,
                   ),
                 ),
               ),
@@ -217,6 +229,7 @@ class _MapScreenState extends State<MapScreen> {
 class _CountryRow extends StatelessWidget {
   const _CountryRow({
     required this.name,
+    required this.flag,
     required this.cups,
     required this.share,
     required this.color,
@@ -225,6 +238,9 @@ class _CountryRow extends StatelessWidget {
   });
 
   final String name;
+
+  /// 名前の横に出す国旗。出さないときは null。
+  final String? flag;
   final double cups;
 
   /// いちばん多い国を 1 としたときの割合。
@@ -244,6 +260,22 @@ class _CountryRow extends StatelessWidget {
           children: [
             Row(
               children: [
+                if (flag case final flag?) ...[
+                  DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppColors.line),
+                    ),
+                    child: Image.asset(
+                      flag,
+                      width: 27,
+                      height: 18,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: Text(
                     name,

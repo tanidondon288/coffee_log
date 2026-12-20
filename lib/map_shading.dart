@@ -29,3 +29,6 @@ String formatCups(double cups) {
       ? rounded.toStringAsFixed(0)
       : rounded.toStringAsFixed(1);
 }
+
+/// 国旗の濃さ。1杯だけの国も見えるように、いちばん薄くても少し残す。
+double flagOpacity(double share) => 0.3 + 0.7 * share.clamp(0.0, 1.0);
