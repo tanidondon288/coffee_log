@@ -43,16 +43,7 @@ class StatsScreen extends StatelessWidget {
                 children: [
                   _OriginCard(records: records),
                   const SizedBox(height: 16),
-                  _TopCard(
-                    title: '評価の高い産地',
-                    icon: Icons.star,
-                    iconColor: starColor,
-                    emptyText: '同じ産地に2杯以上、星を付けると出ます',
-                    entries: [
-                      for (final r in rated.take(5))
-                        (r.code, '星${r.average.toStringAsFixed(1)}'),
-                    ],
-                  ),
+                  _RatedCard(rated: rated.take(5).toList()),
                   const SizedBox(height: 16),
                   _BrewMethods(records: records),
                   const SizedBox(height: 16),
@@ -78,8 +69,28 @@ class _OriginCard extends StatelessWidget {
     const plain = TextStyle(fontSize: 12);
     const bold = TextStyle(fontSize: 12, fontWeight: FontWeight.bold);
     final shares = originShares(cupsByCountry(records));
-    final known = records.where((r) => !r.isOriginUnknown).length;
-    final unknown = records.length - known;
+    final total = records.length;
+    final unknown = records.where((r) => r.isOriginUnknown).length;
+    // 国ごとの行、「その他」、「産地不明」の順に並べる。
+    final rows = [
+      for (final (i, s) in shares.indexed)
+        (
+          color: _color(i, shares.length),
+          flag: s.code,
+          label: switch (s.code) {
+            final code? => countryName(code),
+            null => 'その他（${s.countries}か国）',
+          },
+          cups: s.cups,
+        ),
+      if (unknown > 0)
+        (
+          color: AppColors.unknownSlice,
+          flag: null,
+          label: '産地不明',
+          cups: unknown.toDouble(),
+        ),
+    ];
 
     return Panel(
       child: Column(
@@ -90,7 +101,7 @@ class _OriginCard extends StatelessWidget {
             icon: Icons.local_cafe,
             color: AppColors.coffee,
           ),
-          if (shares.isEmpty)
+          if (rows.isEmpty)
             const Text('産地を選んで記録すると出ます')
           else
             Center(
@@ -99,12 +110,11 @@ class _OriginCard extends StatelessWidget {
                 child: DonutChart(
                   size: 168,
                   slices: [
-                    for (final (i, s) in shares.indexed)
-                      (color: _color(i, shares.length), value: s.cups),
+                    for (final r in rows) (color: r.color, value: r.cups),
                   ],
                   child: Text.rich(
                     TextSpan(
-                      text: '$known',
+                      text: '$total',
                       style: const TextStyle(
                         fontSize: 34,
                         fontWeight: FontWeight.bold,
@@ -117,7 +127,7 @@ class _OriginCard extends StatelessWidget {
                 ),
               ),
             ),
-          for (final (i, s) in shares.indexed)
+          for (final (i, r) in rows.indexed)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
@@ -126,45 +136,29 @@ class _OriginCard extends StatelessWidget {
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
-                      color: _color(i, shares.length),
+                      color: r.color,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  if (s.code case final code?) ...[
+                  if (r.flag case final code?) ...[
                     CountryFlag(code, width: 22),
                     const SizedBox(width: 8),
                   ],
-                  Expanded(
-                    child: Text(switch (s.code) {
-                      final code? => countryName(code),
-                      null => 'その他（${s.countries}か国）',
-                    }, style: i == 0 ? bold : plain),
-                  ),
+                  Expanded(child: Text(r.label, style: i == 0 ? bold : plain)),
                   Text(
-                    '${formatCups(s.cups)}杯',
+                    '${formatCups(r.cups)}杯',
                     style: plain.copyWith(color: AppColors.mutedText),
                   ),
                   SizedBox(
                     width: 46,
                     child: Text(
-                      _percent(s.cups / known),
+                      _percent(r.cups / total),
                       textAlign: TextAlign.end,
                       style: bold,
                     ),
                   ),
                 ],
-              ),
-            ),
-          if (unknown > 0 && shares.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                '産地不明の$unknown杯は入れていません',
-                style: const TextStyle(
-                  color: AppColors.mutedText,
-                  fontSize: 12,
-                ),
               ),
             ),
         ],
@@ -201,23 +195,11 @@ class _IconHeading extends StatelessWidget {
   );
 }
 
-/// 上位5か国を、国旗を付けて1行ずつ並べる。1位は大きく見せる。
-class _TopCard extends StatelessWidget {
-  const _TopCard({
-    required this.title,
-    required this.icon,
-    required this.iconColor,
-    required this.emptyText,
-    required this.entries,
-  });
+/// 評価の高い産地を、国旗と星を付けて1行ずつ並べる。
+class _RatedCard extends StatelessWidget {
+  const _RatedCard({required this.rated});
 
-  final String title;
-  final IconData icon;
-  final Color iconColor;
-  final String emptyText;
-
-  /// 国のコードと、その値。
-  final List<(String, String)> entries;
+  final List<CountryRating> rated;
 
   @override
   Widget build(BuildContext context) {
@@ -225,33 +207,17 @@ class _TopCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _IconHeading(title, icon: icon, color: iconColor),
-          if (entries.isEmpty) Text(emptyText),
-          for (final (i, e) in entries.indexed)
+          const _IconHeading('評価の高い産地', icon: Icons.star, color: starColor),
+          if (rated.isEmpty) const Text('同じ産地に2杯以上、星を付けると出ます'),
+          for (final r in rated)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  // 国の名前の始まりをそろえる。
-                  SizedBox(
-                    width: 42,
-                    child: Center(
-                      child: CountryFlag(e.$1, width: i == 0 ? 42 : 30),
-                    ),
-                  ),
+                  CountryFlag(r.code, width: 30),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      countryName(e.$1),
-                      style: i == 0 ? _first : null,
-                    ),
-                  ),
-                  Text(
-                    e.$2,
-                    style: i == 0
-                        ? _first
-                        : const TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  Expanded(child: Text(countryName(r.code))),
+                  AverageStars(r.average),
                 ],
               ),
             ),
@@ -259,8 +225,6 @@ class _TopCard extends StatelessWidget {
       ),
     );
   }
-
-  static const _first = TextStyle(fontSize: 20, fontWeight: FontWeight.bold);
 }
 
 class _Heading extends StatelessWidget {
