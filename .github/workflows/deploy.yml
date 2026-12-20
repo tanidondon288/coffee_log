@@ -25,7 +25,12 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      # 版の番号を埋め込む。動いているアプリは、これで新しい版が出たことに気づく。
+      - run: >-
+          flutter build web --release
+          --base-href "/${{ github.event.repository.name }}/"
+          --build-number=${{ github.run_number }}
+          --dart-define=BUILD=${{ github.run_number }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web

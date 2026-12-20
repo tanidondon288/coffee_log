@@ -38,6 +38,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
   late DateTime _drankAt;
   late Set<String> _origins;
   late int _rating;
+  RoastLevel? _roast;
   BrewMethod? _brewMethod;
   late final TextEditingController _place;
   late final TextEditingController _memo;
@@ -61,6 +62,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
     _drankAt = r?.drankAt ?? DateTime.now();
     _origins = {...?r?.origins};
     _rating = r?.rating ?? 0;
+    _roast = r?.roast;
     _brewMethod = r?.brewMethod;
     _place = TextEditingController(text: r?.place ?? '');
     _memo = TextEditingController(text: r?.memo ?? '');
@@ -197,6 +199,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
           if (_origins.contains(code)) code,
       ],
       rating: _rating,
+      roast: _roast,
       brewMethod: _brewMethod,
       place: _place.text.trim(),
       memo: _memo.text.trim(),
@@ -321,6 +324,22 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
                   onPressed: _openOriginPicker,
                   icon: const Icon(Icons.public, size: 18),
                   label: const Text('一覧から国を選ぶ'),
+                ),
+                gap,
+                heading('焙煎度'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 0,
+                  children: [
+                    for (final r in RoastLevel.values)
+                      ChoiceChip(
+                        label: Text(r.label),
+                        showCheckmark: false,
+                        selected: _roast == r,
+                        onSelected: (v) =>
+                            setState(() => _roast = v ? r : null),
+                      ),
+                  ],
                 ),
                 gap,
                 heading('淹れ方'),
