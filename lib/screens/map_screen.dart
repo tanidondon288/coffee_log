@@ -7,6 +7,7 @@ import '../models/coffee_record.dart';
 import '../summary.dart';
 import '../theme.dart';
 import '../widgets/coffee_map.dart';
+import '../widgets/country_flag.dart';
 
 enum _Period { all, year, month, custom }
 
@@ -116,7 +117,7 @@ class _MapScreenState extends State<MapScreen> {
                         for (final e in ranking)
                           _CountryRow(
                             name: countryName(e.key),
-                            flag: _useFlags ? flagAsset(e.key) : null,
+                            flag: _useFlags ? e.key : null,
                             cups: e.value,
                             share: e.value / ranking.first.value,
                             color: shades[e.key]!,
@@ -239,7 +240,7 @@ class _CountryRow extends StatelessWidget {
 
   final String name;
 
-  /// 名前の横に出す国旗。出さないときは null。
+  /// 名前の横に国旗を出す国のコード。出さないときは null。
   final String? flag;
   final double cups;
 
@@ -261,19 +262,7 @@ class _CountryRow extends StatelessWidget {
             Row(
               children: [
                 if (flag case final flag?) ...[
-                  DecoratedBox(
-                    position: DecorationPosition.foreground,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.line),
-                    ),
-                    child: Image.asset(
-                      flag,
-                      width: 27,
-                      height: 18,
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                    ),
-                  ),
+                  CountryFlag(flag, width: 27),
                   const SizedBox(width: 10),
                 ],
                 Expanded(

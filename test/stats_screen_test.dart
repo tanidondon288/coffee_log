@@ -2,6 +2,7 @@ import 'package:coffee_log/data/record_store.dart';
 import 'package:coffee_log/main.dart';
 import 'package:coffee_log/models/coffee_record.dart';
 import 'package:coffee_log/summary.dart';
+import 'package:coffee_log/widgets/country_flag.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,7 +67,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('パプアニューギニア'), findsNWidgets(2));
     expect(find.text('星4.5'), findsOneWidget);
-    expect(find.text('2位 アメリカ（ハワイなど）'), findsOneWidget);
+    expect(find.byType(CountryFlag), findsNWidgets(3));
+    expect(find.text('アメリカ（ハワイなど）'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('月ごとの杯数'),
       200,
