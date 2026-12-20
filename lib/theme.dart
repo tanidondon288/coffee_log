@@ -27,7 +27,8 @@ abstract final class AppColors {
     Color(0xFFC56A45),
     Color(0xFF3F7F99),
   ];
-  static const otherSlice = Color(0xFFB8AD9E);
+  static const otherSlice = Color(0xFFA3978A);
+  static const unknownSlice = Color(0xFFDDD2C1);
 }
 
 ThemeData buildAppTheme() {

@@ -3,6 +3,7 @@ import 'package:coffee_log/main.dart';
 import 'package:coffee_log/models/coffee_record.dart';
 import 'package:coffee_log/summary.dart';
 import 'package:coffee_log/widgets/country_flag.dart';
+import 'package:coffee_log/widgets/rating_stars.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -74,13 +75,15 @@ void main() {
     store
       ..add(cup(['pg'], rating: 5, method: BrewMethod.siphon))
       ..add(cup(['pg'], rating: 4, method: BrewMethod.siphon))
-      ..add(cup(['us'], method: BrewMethod.handDrip));
+      ..add(cup(['us'], method: BrewMethod.handDrip))
+      ..add(cup([unknownOrigin]));
     await tester.pumpAndSettle();
     expect(find.text('パプアニューギニア'), findsNWidgets(2));
-    expect(find.text('星4.5'), findsOneWidget);
+    expect(tester.widget<AverageStars>(find.byType(AverageStars)).average, 4.5);
     expect(find.byType(CountryFlag), findsNWidgets(3));
-    expect(find.text('67%'), findsOneWidget);
-    expect(find.text('33%'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.text('25%'), findsNWidgets(2));
+    expect(find.text('産地不明'), findsOneWidget);
     expect(find.text('アメリカ（ハワイなど）'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('月ごとの杯数'),
