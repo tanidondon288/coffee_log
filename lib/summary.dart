@@ -34,3 +34,17 @@ String? topCountry(Map<String, double> cups) {
   }
   return sorted.first.key;
 }
+
+/// [first] の日から [last] の日まで（両端の日を含む）の記録。
+List<CoffeeRecord> recordsBetween(
+  Iterable<CoffeeRecord> records,
+  DateTime first,
+  DateTime last,
+) {
+  final start = dayOf(first);
+  final end = DateTime(last.year, last.month, last.day + 1);
+  return [
+    for (final r in records)
+      if (!r.drankAt.isBefore(start) && r.drankAt.isBefore(end)) r,
+  ];
+}
