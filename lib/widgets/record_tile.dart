@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../coffee_countries.dart';
+import '../data/image_storage.dart';
 import '../format.dart';
 import '../models/coffee_record.dart';
+import 'record_image.dart';
 import 'rating_stars.dart';
 
 /// 記録1件の行。
 class RecordTile extends StatelessWidget {
-  const RecordTile({super.key, required this.record, required this.onTap});
+  const RecordTile({
+    super.key,
+    required this.record,
+    required this.images,
+    required this.onTap,
+  });
 
   final CoffeeRecord record;
+  final ImageStorage images;
   final VoidCallback onTap;
 
   @override
@@ -25,6 +33,9 @@ class RecordTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
+      leading: record.imageId == null
+          ? null
+          : RecordThumbnail(images: images, imageId: record.imageId!),
       title: Text(origins),
       subtitle: Text(
         record.memo.isEmpty ? details : '$details\n${record.memo}',

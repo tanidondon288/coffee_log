@@ -33,6 +33,7 @@ class CoffeeRecord {
     this.brewMethod,
     this.place = '',
     this.memo = '',
+    this.imageId,
   });
 
   final String id;
@@ -50,6 +51,9 @@ class CoffeeRecord {
   String place;
   String memo;
 
+  /// 付けた画像の ID。画像そのものは ImageStorage にある。
+  final String? imageId;
+
   bool get isOriginUnknown => origins.contains(unknownOrigin);
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +64,7 @@ class CoffeeRecord {
     'brewMethod': brewMethod?.name,
     'place': place,
     'memo': memo,
+    'imageId': imageId,
   };
 
   factory CoffeeRecord.fromJson(Map<String, dynamic> json) => CoffeeRecord(
@@ -70,5 +75,6 @@ class CoffeeRecord {
     brewMethod: BrewMethod.fromName(json['brewMethod'] as String?),
     place: json['place'] as String? ?? '',
     memo: json['memo'] as String? ?? '',
+    imageId: json['imageId'] as String?,
   );
 }

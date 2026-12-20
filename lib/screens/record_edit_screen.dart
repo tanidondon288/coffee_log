@@ -1,19 +1,31 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../coffee_countries.dart';
+import '../data/image_picking.dart';
 import '../data/record_store.dart';
 import '../format.dart';
 import '../models/coffee_record.dart';
 import '../widgets/rating_stars.dart';
+import '../widgets/record_image.dart';
 
 /// 1杯の記録を新しく作る、または直す画面。
 class RecordEditScreen extends StatefulWidget {
-  const RecordEditScreen({super.key, required this.store, this.record});
+  const RecordEditScreen({
+    super.key,
+    required this.store,
+    this.record,
+    this.pickImage = pickImageFromDevice,
+  });
 
   final RecordStore store;
 
   /// 直す記録。null なら新しい記録。
   final CoffeeRecord? record;
+
+  /// 画像を1枚選ぶ処理。テストで差し替える。
+  final Future<Uint8List?> Function() pickImage;
 
   @override
   State<RecordEditScreen> createState() => _RecordEditScreenState();
@@ -27,6 +39,13 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
   late final TextEditingController _place;
   late final TextEditingController _memo;
 
+  /// 今見せている画像。
+  Uint8List? _image;
+
+  /// 画像を選び直した、または外したか。
+  bool _imageChanged = false;
+  bool _saving = false;
+
   bool get _isNew => widget.record == null;
 
   @override
@@ -39,6 +58,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
     _brewMethod = r?.brewMethod;
     _place = TextEditingController(text: r?.place ?? '');
     _memo = TextEditingController(text: r?.memo ?? '');
+    _loadImage();
   }
 
   @override
@@ -46,6 +66,41 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
     _place.dispose();
     _memo.dispose();
     super.dispose();
+  }
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _loadImage() async {
+    final id = widget.record?.imageId;
+    if (id == null) return;
+    try {
+      final bytes = await widget.store.images.read(id);
+      if (mounted && !_imageChanged) setState(() => _image = bytes);
+    } catch (error) {
+      if (mounted) _showMessage('画像を読み込めませんでした');
+    }
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final bytes = await widget.pickImage();
+      if (bytes == null || !mounted) return;
+      setState(() {
+        _image = bytes;
+        _imageChanged = true;
+      });
+    } catch (error) {
+      if (mounted) _showMessage('この画像は使えませんでした');
+    }
+  }
+
+  void _removeImage() {
+    setState(() {
+      _image = null;
+      _imageChanged = true;
+    });
   }
 
   Future<void> _pickDate() async {
@@ -98,12 +153,28 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     if (_origins.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('原産国を選んでください（わからなければ「不明」）')));
+      _showMessage('原産国を選んでください（わからなければ「不明」）');
       return;
+    }
+    var imageId = widget.record?.imageId;
+    if (_imageChanged) {
+      final image = _image;
+      imageId = image == null ? null : widget.store.newId();
+      if (image != null) {
+        _saving = true;
+        try {
+          await widget.store.images.write(imageId!, image);
+        } catch (error) {
+          if (mounted) _showMessage('画像を保存できませんでした。画像を外すと記録だけ保存できます');
+          return;
+        } finally {
+          _saving = false;
+        }
+        if (!mounted) return;
+      }
     }
     final record = CoffeeRecord(
       id: widget.record?.id ?? widget.store.newId(),
@@ -118,6 +189,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
       brewMethod: _brewMethod,
       place: _place.text.trim(),
       memo: _memo.text.trim(),
+      imageId: imageId,
     );
     if (_isNew) {
       widget.store.add(record);
@@ -199,6 +271,8 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
             size: 32,
             onChanged: (v) => setState(() => _rating = v),
           ),
+          heading('画像'),
+          ImageField(bytes: _image, onPick: _pickImage, onRemove: _removeImage),
           heading('原産国（ブレンドは複数選択）'),
           Wrap(
             spacing: 6,

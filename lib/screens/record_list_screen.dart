@@ -57,7 +57,11 @@ class RecordListScreen extends StatelessWidget {
               for (final day in days.entries) ...[
                 _DayHeader(day: day.key, cups: day.value.length),
                 for (final r in day.value)
-                  RecordTile(record: r, onTap: () => _open(context, r)),
+                  RecordTile(
+                    record: r,
+                    images: store.images,
+                    onTap: () => _open(context, r),
+                  ),
               ],
             ],
           );
