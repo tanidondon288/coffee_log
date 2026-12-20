@@ -154,4 +154,30 @@ void main() {
     expect(find.text('1杯の記録を戻しました'), findsOneWidget);
     expect(store.records.single.id, 'a');
   });
+
+  testWidgets('all records go only after confirming', (tester) async {
+    final (store, images) = newStore();
+    images.saved['p1'] = Uint8List.fromList([1]);
+    store.addAll([cup('a', imageId: 'p1'), cup('b')]);
+    await tester.pumpWidget(MaterialApp(home: SettingsScreen(store: store)));
+
+    await tester.tap(find.text('すべての記録を消す'));
+    await tester.pumpAndSettle();
+    expect(find.text('2杯の記録をすべて消しますか？'), findsOneWidget);
+    await tester.tap(find.text('やめる'));
+    await tester.pumpAndSettle();
+    expect(store.records.length, 2);
+
+    await tester.tap(find.text('すべての記録を消す'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('すべて消す'));
+    await tester.pumpAndSettle();
+    expect(store.records, isEmpty);
+    expect(images.saved, isEmpty);
+
+    // 開き直しても消えたまま。
+    final reloaded = RecordStore(images: images);
+    await reloaded.load();
+    expect(reloaded.records, isEmpty);
+  });
 }

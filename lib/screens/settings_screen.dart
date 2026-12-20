@@ -8,7 +8,10 @@ import '../data/record_store.dart';
 import '../theme.dart';
 import '../widgets/panel.dart';
 
-/// 設定。今は、記録のバックアップと復元だけ。
+/// 元に戻せない操作の色。
+const _danger = Color(0xFFA63A2B);
+
+/// 設定。今は、記録のバックアップと復元、全部の削除。
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -107,6 +110,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _deleteAll() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('${widget.store.records.length}杯の記録をすべて消しますか？'),
+        content: const Text('画像も一緒に消えます。書き出したファイルがないと、元に戻せません。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('やめる'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: _danger),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('すべて消す'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.store.deleteAll();
+    _showMessage('すべての記録を消しました');
+  }
+
   @override
   Widget build(BuildContext context) {
     const muted = TextStyle(color: AppColors.mutedText);
@@ -166,6 +193,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onPressed: _busy ? null : () => _run(_restore),
                           icon: const Icon(Icons.restore, size: 20),
                           label: const Text('ファイルを選ぶ'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Panel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('記録を消す', style: heading),
+                        const SizedBox(height: 8),
+                        const Text('すべての記録と画像を、この端末から消します。', style: muted),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _danger,
+                          ),
+                          onPressed: _busy || count == 0
+                              ? null
+                              : () => _run(_deleteAll),
+                          icon: const Icon(Icons.delete_outline, size: 20),
+                          label: const Text('すべての記録を消す'),
                         ),
                       ],
                     ),
