@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/record_store.dart';
 import 'map_screen.dart';
+import 'settings_screen.dart';
 import 'stats_screen.dart';
 import 'top_screen.dart';
 
-/// 下のメニューで「ホーム」「マップ」「統計」を切り替える。
+/// 下のメニューで「ホーム」「マップ」「統計」「設定」を切り替える。
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store});
 
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
           TopScreen(store: widget.store),
           MapScreen(store: widget.store),
           StatsScreen(store: widget.store),
+          SettingsScreen(store: widget.store),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -40,6 +42,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           NavigationDestination(icon: Icon(Icons.public), label: 'マップ'),
           NavigationDestination(icon: Icon(Icons.bar_chart), label: '統計'),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: '設定',
+          ),
         ],
       ),
     );
