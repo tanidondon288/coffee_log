@@ -218,6 +218,16 @@ class _RatedCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(child: Text(countryName(r.code))),
                   AverageStars(r.average),
+                  const SizedBox(width: 6),
+                  ExcludeSemantics(
+                    child: Text(
+                      r.average.toStringAsFixed(1),
+                      style: const TextStyle(
+                        color: AppColors.mutedText,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

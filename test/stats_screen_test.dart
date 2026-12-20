@@ -81,6 +81,7 @@ void main() {
     expect(find.text('パプアニューギニア'), findsNWidgets(2));
     expect(tester.widget<AverageStars>(find.byType(AverageStars)).average, 4.5);
     expect(find.byType(CountryFlag), findsNWidgets(3));
+    expect(find.text('4.5'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
     expect(find.text('25%'), findsNWidgets(2));
     expect(find.text('産地不明'), findsOneWidget);
