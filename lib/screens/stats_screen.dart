@@ -59,20 +59,28 @@ class StatsScreen extends StatelessWidget {
 }
 
 /// よく飲む産地の割合。丸いグラフと、その下に国ごとの杯数と割合。
-class _OriginCard extends StatelessWidget {
+/// 「その他」と「産地不明」を除いて、上位5位だけにも切り替えられる。
+class _OriginCard extends StatefulWidget {
   const _OriginCard({required this.records});
 
   final List<CoffeeRecord> records;
 
   @override
+  State<_OriginCard> createState() => _OriginCardState();
+}
+
+class _OriginCardState extends State<_OriginCard> {
+  bool _topOnly = false;
+
+  @override
   Widget build(BuildContext context) {
     const plain = TextStyle(fontSize: 12);
     const bold = TextStyle(fontSize: 12, fontWeight: FontWeight.bold);
+    final records = widget.records;
     final shares = originShares(cupsByCountry(records));
-    final total = records.length;
     final unknown = records.where((r) => r.isOriginUnknown).length;
     // 国ごとの行、「その他」、「産地不明」の順に並べる。
-    final rows = [
+    final all = [
       for (final (i, s) in shares.indexed)
         (
           color: _color(i, shares.length),
@@ -91,15 +99,37 @@ class _OriginCard extends StatelessWidget {
           cups: unknown.toDouble(),
         ),
     ];
+    final top = all.where((r) => r.flag != null).take(5).toList();
+    // 切り替えても同じ内容になるときは、ボタンを出さない。
+    final canSwitch = top.isNotEmpty && top.length < all.length;
+    final topOnly = _topOnly && canSwitch;
+    final rows = topOnly ? top : all;
+    // 割合は、いま表示している杯数の合計を100%とする。
+    final total = topOnly
+        ? top.fold(0.0, (sum, r) => sum + r.cups)
+        : records.length.toDouble();
 
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _IconHeading(
+          _IconHeading(
             'よく飲む産地',
             icon: Icons.local_cafe,
             color: AppColors.coffee,
+            action: canSwitch
+                ? TextButton(
+                    style: TextButton.styleFrom(
+                      // 見出しの文字と高さをそろえつつ、押せる範囲は下に広げる。
+                      alignment: Alignment.topCenter,
+                      padding: const EdgeInsets.fromLTRB(8, 2, 0, 16),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => setState(() => _topOnly = !_topOnly),
+                    child: Text(_topOnly ? 'すべて表示' : '上位5位だけ'),
+                  )
+                : null,
           ),
           if (rows.isEmpty)
             const Text('産地を選んで記録すると出ます')
@@ -114,7 +144,7 @@ class _OriginCard extends StatelessWidget {
                   ],
                   child: Text.rich(
                     TextSpan(
-                      text: '$total',
+                      text: formatCups(total),
                       style: const TextStyle(
                         fontSize: 34,
                         fontWeight: FontWeight.bold,
@@ -178,11 +208,19 @@ class _OriginCard extends StatelessWidget {
 
 /// 絵の付いた見出し。
 class _IconHeading extends StatelessWidget {
-  const _IconHeading(this.text, {required this.icon, required this.color});
+  const _IconHeading(
+    this.text, {
+    required this.icon,
+    required this.color,
+    this.action,
+  });
 
   final String text;
   final IconData icon;
   final Color color;
+
+  /// 見出しの右端に置くボタン。
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -191,6 +229,7 @@ class _IconHeading extends StatelessWidget {
       Icon(icon, color: color, size: 22),
       const SizedBox(width: 8),
       Expanded(child: _Heading(text)),
+      ?action,
     ],
   );
 }

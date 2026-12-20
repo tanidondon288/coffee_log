@@ -86,6 +86,17 @@ void main() {
     expect(find.text('25%'), findsNWidgets(2));
     expect(find.text('産地不明'), findsOneWidget);
     expect(find.text('アメリカ（ハワイなど）'), findsOneWidget);
+
+    // 上位だけにすると産地不明が消え、残りの合計が100%になる。
+    await tester.tap(find.text('上位5位だけ'));
+    await tester.pumpAndSettle();
+    expect(find.text('産地不明'), findsNothing);
+    expect(find.text('67%'), findsOneWidget);
+    expect(find.text('33%'), findsOneWidget);
+    await tester.tap(find.text('すべて表示'));
+    await tester.pumpAndSettle();
+    expect(find.text('産地不明'), findsOneWidget);
+
     await tester.scrollUntilVisible(
       find.text('月ごとの杯数'),
       200,

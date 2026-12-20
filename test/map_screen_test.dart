@@ -2,6 +2,7 @@ import 'package:coffee_log/data/record_store.dart';
 import 'package:coffee_log/main.dart';
 import 'package:coffee_log/models/coffee_record.dart';
 import 'package:coffee_log/summary.dart';
+import 'package:coffee_log/widgets/country_flag.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,6 +56,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2杯・2か国'), findsOneWidget);
     expect(find.text('0.5杯'), findsNWidgets(2));
+
+    // 茶色の地図でも、一覧の国旗は残る。
+    expect(find.byType(CountryFlag), findsNWidgets(2));
+    await tester.tap(find.text('茶色で表示'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CountryFlag), findsNWidgets(2));
 
     await tester.tap(find.text('ブラジル'));
     await tester.pumpAndSettle();
