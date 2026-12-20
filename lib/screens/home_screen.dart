@@ -8,16 +8,23 @@ import 'top_screen.dart';
 
 /// 下のメニューで「ホーム」「マップ」「統計」「設定」を切り替える。
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.store});
+  const HomeScreen({
+    super.key,
+    required this.store,
+    this.initialTab = 0,
+    this.onTabChanged,
+  });
 
   final RecordStore store;
+  final int initialTab;
+  final ValueChanged<int>? onTabChanged;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _index = 0;
+  late int _index = widget.initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +40,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) {
+          setState(() => _index = i);
+          widget.onTabChanged?.call(i);
+        },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

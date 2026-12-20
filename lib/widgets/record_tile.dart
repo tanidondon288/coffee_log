@@ -27,6 +27,7 @@ class RecordTile extends StatelessWidget {
         : record.origins.map(countryName).join('・');
     final details = [
       formatTime(record.drankAt),
+      if (record.roast != null) record.roast!.label,
       if (record.brewMethod != null) record.brewMethod!.label,
       if (record.place.isNotEmpty) record.place,
     ].join('　');

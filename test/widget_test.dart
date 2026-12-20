@@ -30,6 +30,7 @@ void main() {
       drankAt: DateTime(2026, 12, 19, 9, 5),
       origins: ['br', 'et'],
       rating: 4,
+      roast: RoastLevel.mediumDark,
       brewMethod: BrewMethod.frenchPress,
       place: '自宅',
       memo: 'すっきり',
@@ -38,7 +39,11 @@ void main() {
     expect(copy.drankAt, record.drankAt);
     expect(copy.origins, ['br', 'et']);
     expect(copy.rating, 4);
+    expect(copy.roast, RoastLevel.mediumDark);
     expect(copy.brewMethod, BrewMethod.frenchPress);
+    // 焙煎度がなかったころの記録も読める。
+    final old = record.toJson()..remove('roast');
+    expect(CoffeeRecord.fromJson(old).roast, isNull);
     expect(copy.place, '自宅');
     expect(copy.memo, 'すっきり');
   });
@@ -88,6 +93,7 @@ void main() {
 
     await pickOrigins(tester, ['ブラジル', 'エチオピア']);
     await tester.tap(find.byTooltip('星4'));
+    await tester.tap(find.text('中深煎り'));
     await tester.pump();
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
@@ -101,6 +107,7 @@ void main() {
     await tester.tap(today);
     await tester.pumpAndSettle();
     expect(find.text('ブラジル・エチオピア'), findsOneWidget);
+    expect(find.textContaining('中深煎り'), findsOneWidget);
     expect(store.records.single.rating, 4);
   });
 

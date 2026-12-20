@@ -20,6 +20,25 @@ enum BrewMethod {
   }
 }
 
+/// 焙煎度。浅い順。
+enum RoastLevel {
+  light('浅煎り'),
+  medium('中煎り'),
+  mediumDark('中深煎り'),
+  dark('深煎り');
+
+  const RoastLevel(this.label);
+
+  final String label;
+
+  static RoastLevel? fromName(String? name) {
+    for (final r in values) {
+      if (r.name == name) return r;
+    }
+    return null;
+  }
+}
+
 /// 原産国が「不明」であることを表す値。ほかの国とは一緒に選べない。
 const String unknownOrigin = 'unknown';
 
@@ -30,6 +49,7 @@ class CoffeeRecord {
     required this.drankAt,
     required this.origins,
     this.rating = 0,
+    this.roast,
     this.brewMethod,
     this.place = '',
     this.memo = '',
@@ -47,6 +67,7 @@ class CoffeeRecord {
   /// 評価（星1〜5）。0 は未評価。
   int rating;
 
+  RoastLevel? roast;
   BrewMethod? brewMethod;
   String place;
   String memo;
@@ -61,6 +82,7 @@ class CoffeeRecord {
     'drankAt': drankAt.toIso8601String(),
     'origins': origins,
     'rating': rating,
+    'roast': roast?.name,
     'brewMethod': brewMethod?.name,
     'place': place,
     'memo': memo,
@@ -72,6 +94,7 @@ class CoffeeRecord {
     drankAt: DateTime.parse(json['drankAt'] as String),
     origins: [for (final o in json['origins'] as List) o as String],
     rating: json['rating'] as int? ?? 0,
+    roast: RoastLevel.fromName(json['roast'] as String?),
     brewMethod: BrewMethod.fromName(json['brewMethod'] as String?),
     place: json['place'] as String? ?? '',
     memo: json['memo'] as String? ?? '',

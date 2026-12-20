@@ -6,6 +6,7 @@ import '../data/backup.dart';
 import '../data/backup_file.dart';
 import '../data/record_store.dart';
 import '../theme.dart';
+import '../update/app_updater.dart';
 import '../widgets/panel.dart';
 
 /// 元に戻せない操作の色。
@@ -44,7 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await action();
+      await AppUpdater.hold(action);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -82,7 +83,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           FilledButton(
             onPressed: () {
-              final saving = widget.saveFile(bytes, name);
+              final saving = AppUpdater.hold(
+                () => widget.saveFile(bytes, name),
+              );
               Navigator.of(dialogContext).pop();
               saving.catchError((Object _) => _showMessage('ファイルを保存できませんでした'));
             },
