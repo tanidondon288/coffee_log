@@ -7,9 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../map_shading.dart';
 import '../theme.dart';
-
-/// 産地の国旗の絵。country_icons パッケージ（BSD-3-Clause）から取り出したもの。
-String flagAsset(String code) => 'assets/flags/$code.png';
+import 'country_flag.dart';
 
 /// 地図の上の1つの国。離れた島は、それぞれ別の [parts] になる。
 class MapCountry {

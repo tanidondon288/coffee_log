@@ -1,6 +1,7 @@
 import 'package:coffee_log/coffee_countries.dart';
 import 'package:coffee_log/map_shading.dart';
 import 'package:coffee_log/widgets/coffee_map.dart';
+import 'package:coffee_log/widgets/country_flag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

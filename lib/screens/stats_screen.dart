@@ -6,6 +6,7 @@ import '../map_shading.dart';
 import '../models/coffee_record.dart';
 import '../summary.dart';
 import '../theme.dart';
+import '../widgets/country_flag.dart';
 import '../widgets/panel.dart';
 import '../widgets/rating_stars.dart';
 
@@ -41,37 +42,25 @@ class StatsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _TopCard(
-                          title: 'よく飲む産地',
-                          icon: Icons.local_cafe,
-                          iconColor: AppColors.coffee,
-                          emptyText: '産地を選んで記録すると出ます',
-                          entries: [
-                            for (final e in favorites.take(3))
-                              (countryName(e.key), '${formatCups(e.value)}杯'),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _TopCard(
-                          title: '評価の高い産地',
-                          icon: Icons.star,
-                          iconColor: starColor,
-                          emptyText: '同じ産地に2杯以上、星を付けると出ます',
-                          entries: [
-                            for (final r in rated.take(3))
-                              (
-                                countryName(r.code),
-                                '星${r.average.toStringAsFixed(1)}',
-                              ),
-                          ],
-                        ),
-                      ),
+                  _TopCard(
+                    title: 'よく飲む産地',
+                    icon: Icons.local_cafe,
+                    iconColor: AppColors.coffee,
+                    emptyText: '産地を選んで記録すると出ます',
+                    entries: [
+                      for (final e in favorites.take(3))
+                        (e.key, '${formatCups(e.value)}杯'),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _TopCard(
+                    title: '評価の高い産地',
+                    icon: Icons.star,
+                    iconColor: starColor,
+                    emptyText: '同じ産地に2杯以上、星を付けると出ます',
+                    entries: [
+                      for (final r in rated.take(3))
+                        (r.code, '星${r.average.toStringAsFixed(1)}'),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -88,7 +77,7 @@ class StatsScreen extends StatelessWidget {
   }
 }
 
-/// 1位を大きく、2位と3位を小さく見せる。
+/// 上位3か国を、国旗を付けて1行ずつ並べる。1位は大きく見せる。
 class _TopCard extends StatelessWidget {
   const _TopCard({
     required this.title,
@@ -103,49 +92,58 @@ class _TopCard extends StatelessWidget {
   final Color iconColor;
   final String emptyText;
 
-  /// 国の名前と、その値。
+  /// 国のコードと、その値。
   final List<(String, String)> entries;
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(color: AppColors.mutedText, fontSize: 13);
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: iconColor, size: 28),
-          const SizedBox(height: 8),
-          Text(title, style: muted),
-          const SizedBox(height: 4),
-          if (entries.isEmpty)
-            Text(emptyText, style: const TextStyle(fontSize: 14))
-          else ...[
-            Text(
-              entries.first.$1,
-              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              entries.first.$2,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            for (final (i, e) in entries.indexed.skip(1))
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: Text('${i + 1}位 ${e.$1}', style: muted)),
-                    const SizedBox(width: 4),
-                    Text(e.$2, style: muted),
-                  ],
-                ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: iconColor, size: 22),
+              const SizedBox(width: 8),
+              Expanded(child: _Heading(title)),
+            ],
+          ),
+          if (entries.isEmpty) Text(emptyText),
+          for (final (i, e) in entries.indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  // 国の名前の始まりをそろえる。
+                  SizedBox(
+                    width: 42,
+                    child: Center(
+                      child: CountryFlag(e.$1, width: i == 0 ? 42 : 30),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      countryName(e.$1),
+                      style: i == 0 ? _first : null,
+                    ),
+                  ),
+                  Text(
+                    e.$2,
+                    style: i == 0
+                        ? _first
+                        : const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
               ),
-          ],
+            ),
         ],
       ),
     );
   }
+
+  static const _first = TextStyle(fontSize: 20, fontWeight: FontWeight.bold);
 }
 
 class _Heading extends StatelessWidget {
