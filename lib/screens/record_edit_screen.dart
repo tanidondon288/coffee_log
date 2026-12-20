@@ -7,8 +7,11 @@ import '../data/image_picking.dart';
 import '../data/record_store.dart';
 import '../format.dart';
 import '../models/coffee_record.dart';
+import '../summary.dart';
+import '../widgets/panel.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/record_image.dart';
+import 'origin_picker_screen.dart';
 
 /// 1杯の記録を新しく作る、または直す画面。
 class RecordEditScreen extends StatefulWidget {
@@ -46,6 +49,9 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
   bool _imageChanged = false;
   bool _saving = false;
 
+  /// すぐ選べるように出しておく、よく飲む国。
+  late final List<String> _usualOrigins;
+
   bool get _isNew => widget.record == null;
 
   @override
@@ -58,6 +64,9 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
     _brewMethod = r?.brewMethod;
     _place = TextEditingController(text: r?.place ?? '');
     _memo = TextEditingController(text: r?.memo ?? '');
+    final usual = cupsByCountry(widget.store.records).entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    _usualOrigins = [for (final e in usual.take(5)) e.key];
     _loadImage();
   }
 
@@ -140,17 +149,19 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
   }
 
   void _toggleOrigin(String code, bool selected) {
-    setState(() {
-      if (!selected) {
-        _origins.remove(code);
-      } else if (code == unknownOrigin) {
-        _origins = {unknownOrigin};
-      } else {
-        _origins
-          ..remove(unknownOrigin)
-          ..add(code);
-      }
-    });
+    setState(() => _origins = toggleOrigin(_origins, code, selected));
+  }
+
+  Future<void> _openOriginPicker() async {
+    final picked = await Navigator.of(context).push(
+      MaterialPageRoute<Set<String>>(
+        builder: (_) => OriginPickerScreen(selected: _origins),
+      ),
+    );
+    // 何も選ばずに決定したときは、「不明」の選択を残す。
+    if (picked == null || !mounted) return;
+    if (picked.isEmpty && _origins.contains(unknownOrigin)) return;
+    setState(() => _origins = picked);
   }
 
   Future<void> _save() async {
@@ -226,9 +237,10 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Text(text, style: theme.textTheme.titleSmall),
     );
+    const gap = SizedBox(height: 18);
 
     return Scaffold(
       appBar: AppBar(
@@ -249,77 +261,118 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          heading('日時'),
-          Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _pickDate,
-                icon: const Icon(Icons.calendar_today, size: 18),
-                label: Text(formatDay(_drankAt)),
-              ),
-              OutlinedButton.icon(
-                onPressed: _pickTime,
-                icon: const Icon(Icons.schedule, size: 18),
-                label: Text(formatTime(_drankAt)),
-              ),
-            ],
-          ),
-          heading('評価'),
-          RatingStars(
-            rating: _rating,
-            size: 32,
-            onChanged: (v) => setState(() => _rating = v),
-          ),
-          heading('画像'),
-          ImageField(bytes: _image, onPick: _pickImage, onRemove: _removeImage),
-          heading('原産国（ブレンドは複数選択）'),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              FilterChip(
-                label: const Text('不明'),
-                selected: _origins.contains(unknownOrigin),
-                onSelected: (v) => _toggleOrigin(unknownOrigin, v),
-              ),
-              for (final e in coffeeCountries.entries)
-                FilterChip(
-                  label: Text(e.value),
-                  selected: _origins.contains(e.key),
-                  onSelected: (v) => _toggleOrigin(e.key, v),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                heading('日時'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 0,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _pickDate,
+                      child: Text(formatDay(_drankAt)),
+                    ),
+                    OutlinedButton(
+                      onPressed: _pickTime,
+                      child: Text(formatTime(_drankAt)),
+                    ),
+                  ],
                 ),
-            ],
-          ),
-          heading('抽出方法'),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final m in BrewMethod.values)
-                ChoiceChip(
-                  label: Text(m.label),
-                  selected: _brewMethod == m,
-                  onSelected: (v) => setState(() => _brewMethod = v ? m : null),
+                gap,
+                heading('評価'),
+                RatingStars(
+                  rating: _rating,
+                  size: 32,
+                  onChanged: (v) => setState(() => _rating = v),
                 ),
-            ],
-          ),
-          heading('飲んだ場所'),
-          TextField(
-            controller: _place,
-            decoration: const InputDecoration(
-              hintText: '例：自宅、駅前のカフェ',
-              border: OutlineInputBorder(),
+              ],
             ),
           ),
-          heading('メモ'),
-          TextField(
-            controller: _memo,
-            minLines: 3,
-            maxLines: 8,
-            decoration: const InputDecoration(
-              hintText: '味の感想など',
-              border: OutlineInputBorder(),
+          const SizedBox(height: 12),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                heading('原産国（必須）'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 0,
+                  children: [
+                    for (final code in {
+                      ..._usualOrigins,
+                      ..._origins,
+                    }.where((c) => c != unknownOrigin))
+                      FilterChip(
+                        label: Text(countryName(code)),
+                        selected: _origins.contains(code),
+                        onSelected: (v) => _toggleOrigin(code, v),
+                      ),
+                    FilterChip(
+                      label: const Text('不明'),
+                      selected: _origins.contains(unknownOrigin),
+                      onSelected: (v) => _toggleOrigin(unknownOrigin, v),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                TextButton.icon(
+                  onPressed: _openOriginPicker,
+                  icon: const Icon(Icons.public, size: 18),
+                  label: const Text('一覧から国を選ぶ'),
+                ),
+                gap,
+                heading('淹れ方'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 0,
+                  children: [
+                    for (final m in BrewMethod.values)
+                      ChoiceChip(
+                        label: Text(m.label),
+                        showCheckmark: false,
+                        selected: _brewMethod == m,
+                        onSelected: (v) =>
+                            setState(() => _brewMethod = v ? m : null),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                heading('画像'),
+                ImageField(
+                  bytes: _image,
+                  onPick: _pickImage,
+                  onRemove: _removeImage,
+                ),
+                gap,
+                heading('飲んだ場所'),
+                TextField(
+                  controller: _place,
+                  decoration: const InputDecoration(
+                    hintText: '例：自宅、駅前のカフェ',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                gap,
+                heading('メモ'),
+                TextField(
+                  controller: _memo,
+                  minLines: 3,
+                  maxLines: 8,
+                  decoration: const InputDecoration(
+                    hintText: '味の感想など',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

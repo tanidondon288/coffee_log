@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'pick_origins.dart';
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -70,6 +72,7 @@ void main() {
   });
 
   testWidgets('a cup can be recorded and shows in the list', (tester) async {
+    useTallPhone(tester);
     final store = RecordStore();
     await store.load();
     await tester.pumpWidget(CoffeeLogApp(store: store));
@@ -83,8 +86,7 @@ void main() {
     await tester.pump();
     expect(find.textContaining('原産国を選んでください'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'ブラジル'));
-    await tester.tap(find.widgetWithText(FilterChip, 'エチオピア'));
+    await pickOrigins(tester, ['ブラジル', 'エチオピア']);
     await tester.tap(find.byTooltip('星4'));
     await tester.pump();
     await tester.tap(find.text('保存'));
@@ -103,13 +105,14 @@ void main() {
   });
 
   testWidgets('choosing 不明 clears the countries', (tester) async {
+    useTallPhone(tester);
     final store = RecordStore();
     await store.load();
     await tester.pumpWidget(CoffeeLogApp(store: store));
     await tester.tap(find.text('1杯を記録'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilterChip, 'ブラジル'));
+    await pickOrigins(tester, ['ブラジル']);
     await tester.tap(find.widgetWithText(FilterChip, '不明'));
     await tester.pump();
     await tester.tap(find.text('保存'));
