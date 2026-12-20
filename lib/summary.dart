@@ -48,3 +48,63 @@ List<CoffeeRecord> recordsBetween(
       if (!r.drankAt.isBefore(start) && r.drankAt.isBefore(end)) r,
   ];
 }
+
+/// 国ごとの平均評価。
+typedef CountryRating = ({String code, double average, int cups});
+
+/// 評価の高い順に並べた国。評価を付けた杯が [minCups] 杯以上の国だけ。
+/// ブレンドの評価は、使われているどの国にも同じ1杯分として数える。
+List<CountryRating> ratedCountries(
+  Iterable<CoffeeRecord> records, {
+  int minCups = 2,
+}) {
+  final ratings = <String, List<int>>{};
+  for (final r in records) {
+    if (r.isOriginUnknown || r.rating == 0) continue;
+    for (final code in r.origins) {
+      ratings.putIfAbsent(code, () => []).add(r.rating);
+    }
+  }
+  return [
+    for (final e in ratings.entries)
+      if (e.value.length >= minCups)
+        (
+          code: e.key,
+          average: e.value.reduce((a, b) => a + b) / e.value.length,
+          cups: e.value.length,
+        ),
+  ]..sort((a, b) {
+    final byAverage = b.average.compareTo(a.average);
+    return byAverage != 0 ? byAverage : b.cups.compareTo(a.cups);
+  });
+}
+
+/// 淹れ方ごとの杯数を多い順に。選んでいない記録は数えない。
+List<MapEntry<BrewMethod, int>> cupsByBrewMethod(
+  Iterable<CoffeeRecord> records,
+) {
+  final result = <BrewMethod, int>{};
+  for (final r in records) {
+    final method = r.brewMethod;
+    if (method == null) continue;
+    result.update(method, (n) => n + 1, ifAbsent: () => 1);
+  }
+  return result.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+}
+
+/// [now] の月までの [count] か月分の杯数を、古い月から順に。
+List<MapEntry<DateTime, int>> cupsByMonth(
+  Iterable<CoffeeRecord> records,
+  DateTime now, {
+  int count = 6,
+}) => [
+  for (var i = count - 1; i >= 0; i--)
+    MapEntry(
+      DateTime(now.year, now.month - i),
+      recordsBetween(
+        records,
+        DateTime(now.year, now.month - i),
+        DateTime(now.year, now.month - i + 1, 0),
+      ).length,
+    ),
+];

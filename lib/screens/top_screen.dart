@@ -8,6 +8,7 @@ import '../summary.dart';
 import '../theme.dart';
 import '../widgets/coffee_cup.dart';
 import '../widgets/cup_calendar.dart';
+import '../widgets/panel.dart';
 import '../widgets/record_tile.dart';
 import 'record_edit_screen.dart';
 import 'record_list_screen.dart';
@@ -121,7 +122,7 @@ class _TopScreenState extends State<TopScreen> {
                       todayCups: byDay[today] ?? 0,
                     ),
                     const SizedBox(height: 16),
-                    _Panel(
+                    Panel(
                       child: CupCalendar(
                         month: _month,
                         today: today,
@@ -261,7 +262,7 @@ class _Totals extends StatelessWidget {
       ),
     );
 
-    return _Panel(
+    return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -277,25 +278,6 @@ class _Totals extends StatelessWidget {
           if (top != null) row('いちばん飲んだ産地', countryName(top)),
         ],
       ),
-    );
-  }
-}
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: child,
     );
   }
 }
