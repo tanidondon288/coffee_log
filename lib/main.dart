@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/record_store.dart';
 import 'screens/home_screen.dart';
+import 'theme.dart';
 
 void main() {
   final store = RecordStore()..load();
@@ -22,10 +23,7 @@ class CoffeeLogApp extends StatelessWidget {
       locale: const Locale('ja'),
       supportedLocales: const [Locale('ja')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6F4E37)),
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       home: HomeScreen(store: store),
     );
   }

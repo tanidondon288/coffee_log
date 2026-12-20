@@ -57,8 +57,13 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
     );
     if (picked == null) return;
     setState(() {
-      _drankAt = DateTime(picked.year, picked.month, picked.day,
-          _drankAt.hour, _drankAt.minute);
+      _drankAt = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        _drankAt.hour,
+        _drankAt.minute,
+      );
     });
   }
 
@@ -69,8 +74,13 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
     );
     if (picked == null) return;
     setState(() {
-      _drankAt = DateTime(_drankAt.year, _drankAt.month, _drankAt.day,
-          picked.hour, picked.minute);
+      _drankAt = DateTime(
+        _drankAt.year,
+        _drankAt.month,
+        _drankAt.day,
+        picked.hour,
+        picked.minute,
+      );
     });
   }
 
@@ -90,9 +100,9 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
 
   void _save() {
     if (_origins.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('原産国を選んでください（わからなければ「不明」）'),
-      ));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('原産国を選んでください（わからなければ「不明」）')));
       return;
     }
     final record = CoffeeRecord(
@@ -144,9 +154,9 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget heading(String text) => Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 8),
-          child: Text(text, style: theme.textTheme.titleSmall),
-        );
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      child: Text(text, style: theme.textTheme.titleSmall),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -216,8 +226,7 @@ class _RecordEditScreenState extends State<RecordEditScreen> {
                 ChoiceChip(
                   label: Text(m.label),
                   selected: _brewMethod == m,
-                  onSelected: (v) =>
-                      setState(() => _brewMethod = v ? m : null),
+                  onSelected: (v) => setState(() => _brewMethod = v ? m : null),
                 ),
             ],
           ),
