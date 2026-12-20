@@ -62,6 +62,16 @@ class RecordStore extends ChangeNotifier {
     _deleteImage(removed.imageId);
   }
 
+  /// すべての記録と、付けた画像を消す。
+  Future<void> deleteAll() async {
+    final removed = _records;
+    _records = [];
+    _changed();
+    for (final r in removed) {
+      await _deleteImage(r.imageId);
+    }
+  }
+
   /// 使わなくなった画像を消す。消せなくても記録には影響しない。
   Future<void> _deleteImage(String? id) async {
     if (id == null) return;
