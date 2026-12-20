@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/record_store.dart';
 import 'map_prototype_screen.dart';
-import 'record_list_screen.dart';
+import 'top_screen.dart';
 
-/// 下のメニューで「記録」と「マップ」を切り替える。
+/// 下のメニューで「ホーム」と「マップ」を切り替える。
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store});
 
@@ -23,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: _index,
         children: [
-          RecordListScreen(store: widget.store),
+          TopScreen(store: widget.store),
           const MapPrototypeScreen(),
         ],
       ),
@@ -32,14 +32,11 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.coffee_outlined),
-            selectedIcon: Icon(Icons.coffee),
-            label: '記録',
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'ホーム',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.public),
-            label: 'マップ',
-          ),
+          NavigationDestination(icon: Icon(Icons.public), label: 'マップ'),
         ],
       ),
     );

@@ -53,22 +53,22 @@ class CoffeeRecord {
   bool get isOriginUnknown => origins.contains(unknownOrigin);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'drankAt': drankAt.toIso8601String(),
-        'origins': origins,
-        'rating': rating,
-        'brewMethod': brewMethod?.name,
-        'place': place,
-        'memo': memo,
-      };
+    'id': id,
+    'drankAt': drankAt.toIso8601String(),
+    'origins': origins,
+    'rating': rating,
+    'brewMethod': brewMethod?.name,
+    'place': place,
+    'memo': memo,
+  };
 
   factory CoffeeRecord.fromJson(Map<String, dynamic> json) => CoffeeRecord(
-        id: json['id'] as String,
-        drankAt: DateTime.parse(json['drankAt'] as String),
-        origins: [for (final o in json['origins'] as List) o as String],
-        rating: json['rating'] as int? ?? 0,
-        brewMethod: BrewMethod.fromName(json['brewMethod'] as String?),
-        place: json['place'] as String? ?? '',
-        memo: json['memo'] as String? ?? '',
-      );
+    id: json['id'] as String,
+    drankAt: DateTime.parse(json['drankAt'] as String),
+    origins: [for (final o in json['origins'] as List) o as String],
+    rating: json['rating'] as int? ?? 0,
+    brewMethod: BrewMethod.fromName(json['brewMethod'] as String?),
+    place: json['place'] as String? ?? '',
+    memo: json['memo'] as String? ?? '',
+  );
 }

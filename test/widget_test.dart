@@ -44,10 +44,16 @@ void main() {
   test('records are saved, sorted newest first, updated and deleted', () async {
     final store = RecordStore()..load();
     await Future<void>.delayed(Duration.zero);
-    store.add(CoffeeRecord(
-        id: 'old', drankAt: DateTime(2026, 12, 1), origins: ['br']));
-    store.add(CoffeeRecord(
-        id: 'new', drankAt: DateTime(2026, 12, 2), origins: [unknownOrigin]));
+    store.add(
+      CoffeeRecord(id: 'old', drankAt: DateTime(2026, 12, 1), origins: ['br']),
+    );
+    store.add(
+      CoffeeRecord(
+        id: 'new',
+        drankAt: DateTime(2026, 12, 2),
+        origins: [unknownOrigin],
+      ),
+    );
     expect(store.records.map((r) => r.id), ['new', 'old']);
 
     // 読み込み直しても残っている。
@@ -55,8 +61,9 @@ void main() {
     await reloaded.load();
     expect(reloaded.records.map((r) => r.id), ['new', 'old']);
 
-    reloaded.update(CoffeeRecord(
-        id: 'old', drankAt: DateTime(2026, 12, 3), origins: ['co']));
+    reloaded.update(
+      CoffeeRecord(id: 'old', drankAt: DateTime(2026, 12, 3), origins: ['co']),
+    );
     expect(reloaded.records.first.origins, ['co']);
     reloaded.delete('new');
     expect(reloaded.records.map((r) => r.id), ['old']);
@@ -66,7 +73,7 @@ void main() {
     final store = RecordStore();
     await store.load();
     await tester.pumpWidget(CoffeeLogApp(store: store));
-    expect(find.textContaining('まだ記録がありません'), findsOneWidget);
+    expect(find.text('今日はまだ飲んでいません'), findsOneWidget);
 
     await tester.tap(find.text('1杯を記録'));
     await tester.pumpAndSettle();
@@ -83,8 +90,15 @@ void main() {
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
 
+    expect(find.text('今日は1杯'), findsOneWidget);
+
+    // 今日の日付をタップすると、その日の記録が出る。
+    final today = find.byKey(ValueKey('day-${DateTime.now().day}'));
+    await tester.ensureVisible(today);
+    await tester.pumpAndSettle();
+    await tester.tap(today);
+    await tester.pumpAndSettle();
     expect(find.text('ブラジル・エチオピア'), findsOneWidget);
-    expect(find.text('1杯'), findsOneWidget);
     expect(store.records.single.rating, 4);
   });
 
@@ -102,6 +116,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.records.single.origins, [unknownOrigin]);
+    await tester.scrollUntilVisible(
+      find.text('すべての記録'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('すべての記録'));
+    await tester.pumpAndSettle();
     expect(find.text('原産国不明'), findsOneWidget);
   });
 }

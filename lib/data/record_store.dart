@@ -15,7 +15,8 @@ class RecordStore extends ChangeNotifier {
 
   /// 新しい順に並べた記録。
   List<CoffeeRecord> get records => List.unmodifiable(
-      [..._records]..sort((a, b) => b.drankAt.compareTo(a.drankAt)));
+    [..._records]..sort((a, b) => b.drankAt.compareTo(a.drankAt)),
+  );
 
   Future<void> load() async {
     _records = await _storage.load();

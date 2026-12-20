@@ -59,7 +59,7 @@ class _MapPrototypeScreenState extends State<MapPrototypeScreen> {
               _tapped == null
                   ? '国をタップすると杯数が出ます'
                   : '${countryName(_tapped!)}：'
-                      '${formatCups(sampleCups[_tapped] ?? 0)}杯',
+                        '${formatCups(sampleCups[_tapped] ?? 0)}杯',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
