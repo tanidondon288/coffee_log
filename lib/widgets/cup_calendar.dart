@@ -4,7 +4,8 @@ import '../format.dart';
 import '../theme.dart';
 
 /// 1か月のカレンダー。杯数が多い日ほど色が濃い。
-class CupCalendar extends StatelessWidget {
+/// マスの中の数字は、日付と杯数を切り替えられる。
+class CupCalendar extends StatefulWidget {
   const CupCalendar({
     super.key,
     required this.month,
@@ -22,7 +23,15 @@ class CupCalendar extends StatelessWidget {
   final ValueChanged<DateTime> onMonthChanged;
 
   @override
+  State<CupCalendar> createState() => _CupCalendarState();
+}
+
+class _CupCalendarState extends State<CupCalendar> {
+  bool _showCups = false;
+
+  @override
   Widget build(BuildContext context) {
+    final month = widget.month;
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall!.copyWith(
       color: AppColors.mutedText,
@@ -43,17 +52,21 @@ class CupCalendar extends StatelessWidget {
                 ),
               ),
             ),
+            TextButton(
+              onPressed: () => setState(() => _showCups = !_showCups),
+              child: Text(_showCups ? '日付を表示' : '杯数を表示'),
+            ),
             IconButton(
               tooltip: '前の月',
               icon: const Icon(Icons.chevron_left),
               onPressed: () =>
-                  onMonthChanged(DateTime(month.year, month.month - 1)),
+                  widget.onMonthChanged(DateTime(month.year, month.month - 1)),
             ),
             IconButton(
               tooltip: '次の月',
               icon: const Icon(Icons.chevron_right),
               onPressed: () =>
-                  onMonthChanged(DateTime(month.year, month.month + 1)),
+                  widget.onMonthChanged(DateTime(month.year, month.month + 1)),
             ),
           ],
         ),
@@ -98,10 +111,10 @@ class CupCalendar extends StatelessWidget {
 
   Widget _dayCell(int day, int dayCount) {
     if (day < 1 || day > dayCount) return const SizedBox(height: 44);
-    final date = DateTime(month.year, month.month, day);
-    final count = cups[date] ?? 0;
+    final date = DateTime(widget.month.year, widget.month.month, day);
+    final count = widget.cups[date] ?? 0;
     final level = count.clamp(0, 3);
-    final isToday = date == today;
+    final isToday = date == widget.today;
 
     return Semantics(
       button: count > 0,
@@ -110,7 +123,7 @@ class CupCalendar extends StatelessWidget {
       child: GestureDetector(
         key: ValueKey('day-$day'),
         behavior: HitTestBehavior.opaque,
-        onTap: count > 0 ? () => onDayTap(date) : null,
+        onTap: count > 0 ? () => widget.onDayTap(date) : null,
         child: Container(
           height: 40,
           margin: const EdgeInsets.all(2),
@@ -123,9 +136,13 @@ class CupCalendar extends StatelessWidget {
                 : null,
           ),
           child: Text(
-            '$day',
+            !_showCups
+                ? '$day'
+                : count > 0
+                ? '$count'
+                : '',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: _showCups ? 17 : 13,
               fontWeight: count > 0 || isToday ? FontWeight.bold : null,
               color: level == 3
                   ? Colors.white
