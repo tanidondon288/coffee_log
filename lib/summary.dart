@@ -23,6 +23,27 @@ Map<String, double> cupsByCountry(Iterable<CoffeeRecord> records) {
   return result;
 }
 
+/// 産地の割合の1つ分。[code] が null なら、残りの [countries] か国をまとめたもの。
+typedef OriginShare = ({String? code, int countries, double cups});
+
+/// 多い順に [top] か国と、残りをまとめた「その他」。残りが1か国だけならその国を出す。
+List<OriginShare> originShares(Map<String, double> cups, {int top = 5}) {
+  final sorted = cups.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  final named = sorted.length == top + 1 ? top + 1 : top;
+  final rest = sorted.skip(named);
+  return [
+    for (final e in sorted.take(named))
+      (code: e.key, countries: 1, cups: e.value),
+    if (rest.isNotEmpty)
+      (
+        code: null,
+        countries: rest.length,
+        cups: rest.fold(0.0, (sum, e) => sum + e.value),
+      ),
+  ];
+}
+
 /// 一番多く飲んだ国。記録がない、または同じ杯数で並んだときは null。
 String? topCountry(Map<String, double> cups) {
   if (cups.isEmpty) return null;
