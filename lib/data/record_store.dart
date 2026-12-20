@@ -38,6 +38,12 @@ class RecordStore extends ChangeNotifier {
     _changed();
   }
 
+  /// まとめて足す。
+  void addAll(Iterable<CoffeeRecord> records) {
+    _records.addAll(records);
+    _changed();
+  }
+
   /// [record] と同じ ID の記録を置き換える。
   void update(CoffeeRecord record) {
     final index = _records.indexWhere((r) => r.id == record.id);
