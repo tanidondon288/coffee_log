@@ -211,13 +211,18 @@ class _RatedCard extends StatelessWidget {
           if (rated.isEmpty) const Text('同じ産地に2杯以上、星を付けると出ます'),
           for (final r in rated)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
-                  CountryFlag(r.code, width: 30),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(countryName(r.code))),
-                  AverageStars(r.average),
+                  CountryFlag(r.code, width: 22),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      countryName(r.code),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  AverageStars(r.average, size: 15),
                   const SizedBox(width: 6),
                   ExcludeSemantics(
                     child: Text(
