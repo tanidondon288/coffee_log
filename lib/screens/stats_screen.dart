@@ -75,7 +75,8 @@ class _OriginCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bold = TextStyle(fontWeight: FontWeight.bold);
+    const plain = TextStyle(fontSize: 12);
+    const bold = TextStyle(fontSize: 12, fontWeight: FontWeight.bold);
     final shares = originShares(cupsByCountry(records));
     final known = records.where((r) => !r.isOriginUnknown).length;
     final unknown = records.length - known;
@@ -118,34 +119,34 @@ class _OriginCard extends StatelessWidget {
             ),
           for (final (i, s) in shares.indexed)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
                   Container(
-                    width: 12,
-                    height: 12,
+                    width: 9,
+                    height: 9,
                     decoration: BoxDecoration(
                       color: _color(i, shares.length),
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   if (s.code case final code?) ...[
-                    CountryFlag(code, width: 30),
-                    const SizedBox(width: 10),
+                    CountryFlag(code, width: 22),
+                    const SizedBox(width: 8),
                   ],
                   Expanded(
                     child: Text(switch (s.code) {
                       final code? => countryName(code),
                       null => 'その他（${s.countries}か国）',
-                    }, style: i == 0 ? bold : null),
+                    }, style: i == 0 ? bold : plain),
                   ),
                   Text(
                     '${formatCups(s.cups)}杯',
-                    style: const TextStyle(color: AppColors.mutedText),
+                    style: plain.copyWith(color: AppColors.mutedText),
                   ),
                   SizedBox(
-                    width: 52,
+                    width: 46,
                     child: Text(
                       _percent(s.cups / known),
                       textAlign: TextAlign.end,
@@ -162,7 +163,7 @@ class _OriginCard extends StatelessWidget {
                 '産地不明の$unknown杯は入れていません',
                 style: const TextStyle(
                   color: AppColors.mutedText,
-                  fontSize: 13,
+                  fontSize: 12,
                 ),
               ),
             ),
