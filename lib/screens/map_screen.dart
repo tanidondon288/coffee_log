@@ -116,8 +116,7 @@ class _MapScreenState extends State<MapScreen> {
                       children: [
                         for (final e in ranking)
                           _CountryRow(
-                            name: countryName(e.key),
-                            flag: _useFlags ? e.key : null,
+                            code: e.key,
                             cups: e.value,
                             share: e.value / ranking.first.value,
                             color: shades[e.key]!,
@@ -229,8 +228,7 @@ class _MapScreenState extends State<MapScreen> {
 /// 国ごとの杯数の行。
 class _CountryRow extends StatelessWidget {
   const _CountryRow({
-    required this.name,
-    required this.flag,
+    required this.code,
     required this.cups,
     required this.share,
     required this.color,
@@ -238,10 +236,7 @@ class _CountryRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final String name;
-
-  /// 名前の横に国旗を出す国のコード。出さないときは null。
-  final String? flag;
+  final String code;
   final double cups;
 
   /// いちばん多い国を 1 としたときの割合。
@@ -261,13 +256,11 @@ class _CountryRow extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (flag case final flag?) ...[
-                  CountryFlag(flag, width: 27),
-                  const SizedBox(width: 10),
-                ],
+                CountryFlag(code, width: 27),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    name,
+                    countryName(code),
                     style: TextStyle(
                       fontWeight: selected ? FontWeight.bold : null,
                     ),
