@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/record_store.dart';
-import 'map_prototype_screen.dart';
+import 'map_screen.dart';
 import 'top_screen.dart';
 
 /// 下のメニューで「ホーム」と「マップ」を切り替える。
@@ -24,7 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _index,
         children: [
           TopScreen(store: widget.store),
-          const MapPrototypeScreen(),
+          MapScreen(store: widget.store),
         ],
       ),
       bottomNavigationBar: NavigationBar(

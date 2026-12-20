@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 /// Stage 1 of the map: one colour, darker for more cups.
-const Color shadeLight = Color(0xFFF1E0C8);
-const Color shadeDark = Color(0xFF4A2C17);
-const Color noCupsColor = Color(0xFFDDDDDD);
+const Color shadeLight = Color(0xFFE2B27C);
+const Color shadeDark = Color(0xFF3B2417);
+const Color noCupsColor = Color(0xFFE4DCCF);
 
 /// Colour for a country with [cups] cups when the busiest country has
 /// [maxCups]. Countries with no cups stay grey.
