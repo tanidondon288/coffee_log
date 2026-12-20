@@ -48,6 +48,17 @@ void main() {
     expect(months.map((m) => m.value), [0, 0, 0, 1, 0, 1]);
   });
 
+  test('origins beyond the top five are put together', () {
+    const five = {'br': 6.0, 'et': 5.0, 'co': 4.0, 'ke': 3.0, 'id': 2.0};
+    final seven = originShares({...five, 'pe': 1, 'vn': 0.5});
+    expect(seven.map((s) => s.code), ['br', 'et', 'co', 'ke', 'id', null]);
+    expect(seven.last.countries, 2);
+    expect(seven.last.cups, 1.5);
+    // 残りが1か国だけなら、まとめずに国の名前を出す。
+    expect(originShares({...five, 'pe': 1}).last.code, 'pe');
+    expect(originShares({}), isEmpty);
+  });
+
   testWidgets('the stats show favourites on a small phone', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -68,6 +79,8 @@ void main() {
     expect(find.text('パプアニューギニア'), findsNWidgets(2));
     expect(find.text('星4.5'), findsOneWidget);
     expect(find.byType(CountryFlag), findsNWidgets(3));
+    expect(find.text('67%'), findsOneWidget);
+    expect(find.text('33%'), findsOneWidget);
     expect(find.text('アメリカ（ハワイなど）'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('月ごとの杯数'),

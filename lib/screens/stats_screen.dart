@@ -7,6 +7,7 @@ import '../models/coffee_record.dart';
 import '../summary.dart';
 import '../theme.dart';
 import '../widgets/country_flag.dart';
+import '../widgets/donut_chart.dart';
 import '../widgets/panel.dart';
 import '../widgets/rating_stars.dart';
 
@@ -32,8 +33,6 @@ class StatsScreen extends StatelessWidget {
               ),
             );
           }
-          final favorites = cupsByCountry(records).entries.toList()
-            ..sort((a, b) => b.value.compareTo(a.value));
           final rated = ratedCountries(records);
 
           return Center(
@@ -42,16 +41,7 @@ class StatsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                 children: [
-                  _TopCard(
-                    title: 'よく飲む産地',
-                    icon: Icons.local_cafe,
-                    iconColor: AppColors.coffee,
-                    emptyText: '産地を選んで記録すると出ます',
-                    entries: [
-                      for (final e in favorites.take(3))
-                        (e.key, '${formatCups(e.value)}杯'),
-                    ],
-                  ),
+                  _OriginCard(records: records),
                   const SizedBox(height: 16),
                   _TopCard(
                     title: '評価の高い産地',
@@ -59,7 +49,7 @@ class StatsScreen extends StatelessWidget {
                     iconColor: starColor,
                     emptyText: '同じ産地に2杯以上、星を付けると出ます',
                     entries: [
-                      for (final r in rated.take(3))
+                      for (final r in rated.take(5))
                         (r.code, '星${r.average.toStringAsFixed(1)}'),
                     ],
                   ),
@@ -77,7 +67,140 @@ class StatsScreen extends StatelessWidget {
   }
 }
 
-/// 上位3か国を、国旗を付けて1行ずつ並べる。1位は大きく見せる。
+/// よく飲む産地の割合。丸いグラフと、その下に国ごとの杯数と割合。
+class _OriginCard extends StatelessWidget {
+  const _OriginCard({required this.records});
+
+  final List<CoffeeRecord> records;
+
+  @override
+  Widget build(BuildContext context) {
+    const bold = TextStyle(fontWeight: FontWeight.bold);
+    final shares = originShares(cupsByCountry(records));
+    final known = records.where((r) => !r.isOriginUnknown).length;
+    final unknown = records.length - known;
+
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _IconHeading(
+            'よく飲む産地',
+            icon: Icons.local_cafe,
+            color: AppColors.coffee,
+          ),
+          if (shares.isEmpty)
+            const Text('産地を選んで記録すると出ます')
+          else
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 14),
+                child: DonutChart(
+                  size: 168,
+                  slices: [
+                    for (final (i, s) in shares.indexed)
+                      (color: _color(i, shares.length), value: s.cups),
+                  ],
+                  child: Text.rich(
+                    TextSpan(
+                      text: '$known',
+                      style: const TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      children: const [
+                        TextSpan(text: ' 杯', style: TextStyle(fontSize: 15)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          for (final (i, s) in shares.indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: _color(i, shares.length),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  if (s.code case final code?) ...[
+                    CountryFlag(code, width: 30),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: Text(switch (s.code) {
+                      final code? => countryName(code),
+                      null => 'その他（${s.countries}か国）',
+                    }, style: i == 0 ? bold : null),
+                  ),
+                  Text(
+                    '${formatCups(s.cups)}杯',
+                    style: const TextStyle(color: AppColors.mutedText),
+                  ),
+                  SizedBox(
+                    width: 52,
+                    child: Text(
+                      _percent(s.cups / known),
+                      textAlign: TextAlign.end,
+                      style: bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (unknown > 0 && shares.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                '産地不明の$unknown杯は入れていません',
+                style: const TextStyle(
+                  color: AppColors.mutedText,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// 3か国だけのときは、1番目と3番目が隣り合うので、見分けやすい色に替える。
+  static Color _color(int index, int count) {
+    if (index >= AppColors.slices.length) return AppColors.otherSlice;
+    return AppColors.slices[count == 3 && index == 2 ? 3 : index];
+  }
+
+  static String _percent(double share) =>
+      share < 0.005 ? '1%未満' : '${(share * 100).round()}%';
+}
+
+/// 絵の付いた見出し。
+class _IconHeading extends StatelessWidget {
+  const _IconHeading(this.text, {required this.icon, required this.color});
+
+  final String text;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, color: color, size: 22),
+      const SizedBox(width: 8),
+      Expanded(child: _Heading(text)),
+    ],
+  );
+}
+
+/// 上位5か国を、国旗を付けて1行ずつ並べる。1位は大きく見せる。
 class _TopCard extends StatelessWidget {
   const _TopCard({
     required this.title,
@@ -101,14 +224,7 @@ class _TopCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: iconColor, size: 22),
-              const SizedBox(width: 8),
-              Expanded(child: _Heading(title)),
-            ],
-          ),
+          _IconHeading(title, icon: icon, color: iconColor),
           if (entries.isEmpty) Text(emptyText),
           for (final (i, e) in entries.indexed)
             Padding(

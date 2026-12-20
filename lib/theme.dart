@@ -18,6 +18,16 @@ abstract final class AppColors {
     Color(0xFFB9783F),
     Color(0xFF5C3A25),
   ];
+
+  /// 丸いグラフの色。多い順に使う。色の見え方が違う人でも、隣どうしを見分けられる。
+  static const slices = [
+    Color(0xFF5C3A25),
+    Color(0xFFD99A3D),
+    Color(0xFF2F5D4A),
+    Color(0xFFC56A45),
+    Color(0xFF3F7F99),
+  ];
+  static const otherSlice = Color(0xFFB8AD9E);
 }
 
 ThemeData buildAppTheme() {
