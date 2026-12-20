@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'pick_origins.dart';
+
 /// 1×1 の PNG。
 final Uint8List png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -45,6 +47,7 @@ void main() {
   });
 
   Future<void> openEditor(WidgetTester tester, [CoffeeRecord? record]) async {
+    useTallPhone(tester);
     await tester.pumpWidget(
       MaterialApp(
         key: UniqueKey(),
@@ -83,20 +86,21 @@ void main() {
 
   testWidgets('an image can be added and then taken off', (tester) async {
     await openEditor(tester);
+    await tester.ensureVisible(find.text('画像'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('画像を追加'));
     await tester.pumpAndSettle();
     expect(find.text('別の画像にする'), findsOneWidget);
     expect(images.saved, isEmpty); // 保存を押すまでは書き込まない。
 
-    final brazil = find.widgetWithText(FilterChip, 'ブラジル');
-    await tester.ensureVisible(brazil);
-    await tester.pumpAndSettle();
-    await tester.tap(brazil);
+    await pickOrigins(tester, ['ブラジル']);
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
     expect(images.saved[store.records.single.imageId], png);
 
     await openEditor(tester, store.records.single);
+    await tester.ensureVisible(find.text('画像'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('外す'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('保存'));
@@ -111,6 +115,8 @@ void main() {
     store.add(CoffeeRecord(id: 'a', drankAt: DateTime(2026), origins: ['br']));
     images.full = true;
     await openEditor(tester, store.records.single);
+    await tester.ensureVisible(find.text('画像'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('画像を追加'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('保存'));

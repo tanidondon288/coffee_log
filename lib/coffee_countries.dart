@@ -39,3 +39,28 @@ const Map<String, String> coffeeCountries = {
 };
 
 String countryName(String code) => coffeeCountries[code] ?? code.toUpperCase();
+
+/// 国を選ぶ画面での地域分け。どの国も、どこか1つの地域に入る。
+const Map<String, List<String>> coffeeRegions = {
+  '中南米・カリブ': [
+    'br',
+    'co',
+    'gt',
+    'cr',
+    'pa',
+    'hn',
+    'ni',
+    'sv',
+    'mx',
+    'pe',
+    'bo',
+    'ec',
+    've',
+    'jm',
+    'cu',
+    'do',
+    'ht',
+  ],
+  'アフリカ・中東': ['et', 'ke', 'tz', 'rw', 'bi', 'ug', 'ye'],
+  'アジア・太平洋': ['id', 'vn', 'th', 'la', 'mm', 'cn', 'in', 'ph', 'tl', 'pg', 'us'],
+};
