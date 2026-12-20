@@ -69,7 +69,11 @@ class _TopScreenState extends State<TopScreen> {
                   ),
                 ),
                 for (final r in records)
-                  RecordTile(record: r, onTap: () => _edit(r)),
+                  RecordTile(
+                    record: r,
+                    images: widget.store.images,
+                    onTap: () => _edit(r),
+                  ),
               ],
             );
           },
