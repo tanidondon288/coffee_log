@@ -43,8 +43,7 @@ Future<RestoreResult> restoreBackup(RecordStore store, Uint8List file) async {
       if (existing.add(r.id)) r,
   ];
   await _writeImages(store.images, {
-    for (final r in added)
-      ?r.imageId: ?images[r.imageId],
+    for (final r in added) ?r.imageId: ?images[r.imageId],
   });
   store.addAll(added);
   return (added: added.length, skipped: records.length - added.length);
